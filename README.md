@@ -10,14 +10,19 @@ This project was originally built as a group software engineering project and is
 
 ## Use Cases 
 
-* Users can create a shopping list based on needed ingredients for a recipe.
-* Users can generate shopping lists based on items that are expired or low in stock.
-* Application will track item quantitees across all storage locations.
-* Use expiration reminders to suggest recipes to help reduce food waste.
-
+Current and planned use cases include:
+- Users can create and manage a personal pantry inventory.
+- Users can browse recipes and compare recipe ingredients against their pantry items.
+- Users can save recipes they want to revisit later.
+- Users can identify which recipe ingredients they already have and which ones they still need.
+- Users can create shopping lists based on missing ingredients for a recipe.
+- Users can track item quantities across pantry, fridge, freezer, or other storage locations.
+- Users can generate shopping lists based on items that are expired, low in stock, or missing.
+- Users can receive expiration-based recipe suggestions to help reduce food waste.
+  
 ## Features
 
-Current and planned features include:
+Current and features include:
 
 - User registration and authentication
 - Pantry inventory management

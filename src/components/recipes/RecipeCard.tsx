@@ -16,8 +16,8 @@ import { QuantityUnit } from '@prisma/client';
 export type IngredientItemCard = {
   id?: number;
   name: string;
-  quantity: number | null;
-  unit: string | null;
+  quantityValue: number | null;
+  quantityUnit: string | null;
 };
 
 export type RecipeCardProps = {
@@ -27,7 +27,7 @@ export type RecipeCardProps = {
   imageUrl?: string | null;
   cuisine: string;
   dietary: string[];
-  ingredientItems: IngredientItemCard[]; // ← REQUIRED NOW
+  ingredientItems: IngredientItemCard[];
   owner: string | string[];
   canEdit: boolean;
   editMode: boolean;
@@ -167,7 +167,6 @@ export default function RecipeCard({
             alt={title}
             className="w-100 recipe-card-img"
           />
-          {/* Expiring items banner on card image (issue-165) */}
           {ingredientItems.some((item) => expiringNames.has(item.name.toLowerCase())) && (
             <div
               className="position-absolute bottom-0 start-0 end-0 d-flex align-items-center gap-1 px-2 py-1"
@@ -246,11 +245,11 @@ export default function RecipeCard({
                     let convertedUnit = 0;
                     for (let p of pantryItems){
                       if (hasItem && p.name.toLowerCase() === item.name.toLowerCase()){
-                        convertedUnit += convertUnits(p.quantity, p.unit, item.unit);
+                        convertedUnit += convertUnits(p.quantity, p.unit, item.quantityUnit);
                          
                       }
                     }
-                    if (hasItem && typeof item.quantity === 'number' && convertedUnit >= item.quantity) {
+                    if (hasItem && typeof item.quantityValue === 'number' && convertedUnit >= item.quantityValue) {
                       hasEnough = true;
                     }
 

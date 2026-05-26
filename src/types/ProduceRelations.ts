@@ -1,4 +1,3 @@
-// src/types/ProduceRelations.ts
 import { Produce, Location, Storage } from '@prisma/client';
 
 export type ProduceRelations = Omit<

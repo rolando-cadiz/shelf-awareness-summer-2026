@@ -6,6 +6,7 @@ import { Trash } from 'react-bootstrap-icons';
 import { FaPencilAlt, FaCheck, FaTimes } from 'react-icons/fa';
 import ViewShoppingListModal from './ViewShoppingListModal';
 import DeleteShoppingListModal from './DeleteShoppingListModal';
+import { editShoppingList } from '@/lib/dbActions';
 
 import { ShoppingListWithProtein } from '../../types/shoppingList';
 
@@ -45,13 +46,9 @@ export default function ShoppingListCard({ shoppingList, onListDeleted }: Shoppi
   const handleSave = async () => {
     if (!tempName.trim()) return;
 
-    await fetch(`/api/shopping-list/${shoppingList.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: tempName }),
-    });
+    await editShoppingList({ id: shoppingList.id, name: tempName.trim() });
 
-    setName(tempName);
+    setName(tempName.trim());
     setEditing(false);
   };
 
@@ -72,7 +69,6 @@ export default function ShoppingListCard({ shoppingList, onListDeleted }: Shoppi
   );
 
   return (
-    // TODO: Refine the resizing logic of the cards and reduce whitespace for mobile viewports
     <Card className="h-100 mb-3 image-shadow">
       <Card.Header
         className="d-flex align-items-center"

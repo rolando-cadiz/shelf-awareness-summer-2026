@@ -182,7 +182,7 @@ export default function SavedRecipesClient() {
                   cuisine={r.cuisine}
                   dietary={Array.isArray(r.dietary) ? r.dietary : r.dietary ? [r.dietary] : []}
                   ingredientItems={r.ingredientItems ?? []}
-                  owner={r.owner ?? "Pantry Pals Team"}
+                  owner={r.owner ?? "Shelf Awareness Team"}
                   canEdit={false}
                   editMode={false}
                   instructions={r.instructions ?? null}

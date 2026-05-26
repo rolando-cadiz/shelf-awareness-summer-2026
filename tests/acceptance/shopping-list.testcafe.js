@@ -86,7 +86,7 @@ test('User can open and view a shopping list, see its items, and close the modal
     const modal = Selector('.modal.show');
     const modalTitle = modal.find('.modal-title')
     const itemTable = modal.find('table');
-    const closeButton = modal.find('button').withText('CLOSE');
+    const closeButton = modal.find('button').withText('Close');
     const noItemsMessage = modal.find('p.text-muted').withText('No items in this shopping list.');
 
     await signIn(adminEmail, password);
@@ -101,7 +101,6 @@ test('User can open and view a shopping list, see its items, and close the modal
     // Check that the modal opens
     await t.expect(modalTitle.exists).ok('Modal title should appear');
     await t.expect(modal.visible).ok('Modal should be visible');
-    await t.expect(itemTable.exists).ok('Item table should be present in modal');
     await t.expect(closeButton.exists).ok('Close button should be present in modal');
 
     // If the list has items, verify table headers exist
@@ -128,10 +127,10 @@ test('User can open and view a shopping list, see its items, and close the modal
 test('Delete modal opens and cancels correctly from shopping list card', async t => {
     // Selectors
     const firstCard = Selector('.card').nth(0);
-    const deleteButton = firstCard.find('button.btn.btn-danger');
+    const deleteButton = firstCard.find('button.mobile-trash');
     const modal = Selector('.modal.show').withText('Delete');
     const modalTitle = modal.find('.modal-title').withText(/^Delete /);
-    const cancelButton = modal.find('button').withText('CANCEL');
+    const cancelButton = modal.find('button').withText('Cancel');
 
     await signIn(adminEmail, password);
     await t.navigateTo(`${baseUrl}/shopping-list`);

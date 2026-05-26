@@ -88,8 +88,8 @@ export default function RecipesModal({ show, onHide, onListCreated }: RecipesMod
         recipeName: pendingRecipe.title,
         ingredients: pendingRecipe.ingredientItems.map((i) => ({
           name: i.name,
-          quantity: i.quantity,
-          unit: i.unit,
+          quantity: i.quantityValue,
+          unit: i.quantityUnit,
         })),
       });
       onListCreated({ ...list, totalProtein: 0 });
@@ -148,7 +148,7 @@ export default function RecipesModal({ show, onHide, onListCreated }: RecipesMod
           ) : (
             <Row xs={1} md={2} lg={3} className="g-4">
               {recipes.map((r) => {
-                const owner = r.owner ?? 'Pantry Pals Team';
+                const owner = r.owner ?? 'Shelf Awareness Team';
                 return (
                   <Col key={r.id}>
                     <RecipeCard

@@ -67,8 +67,8 @@ const DeleteShoppingListModal = ({ show, onHide, shoppingList, onListDeleted }: 
                     <tr key={item.id}>
                       <td>{item.name}</td>
                       <td>
-                        {item.quantity}
-                        {item.unit}
+                        {item.quantityValue}
+                        {item.quantityUnit}
                       </td>
                       <td>
                         {item.price ? `$${parseFloat(item.price.toString()).toFixed(2)}` : 'N/A'}

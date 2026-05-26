@@ -23,28 +23,6 @@ type AddItemValues = {
   price?: number;
   proteinGrams?: number;
 };
-// interface ShoppingListItem {
-//   id: number;
-//   name: string;
-//   quantity: number;
-//   unit?: string | null;
-//   price?: number | null;
-//   restockTrigger?: string | null;
-//   customThreshold?: number | null;
-// }
-
-// interface ShoppingList {
-//   id: number;
-//   name: string;
-//   items?: ShoppingListItem[];
-// }
-
-// interface ViewShoppingListModalProps {
-//   show: boolean;
-//   onHide: () => void;
-//   shoppingList?: ShoppingList; // optional for safety
-// }
-
 interface ViewShoppingListModalProps {
   show: boolean;
   onHide: () => void;
@@ -53,12 +31,10 @@ interface ViewShoppingListModalProps {
 }
 
 const ViewShoppingListModal = ({ show, onHide, shoppingList, onItemsChange }: ViewShoppingListModalProps) => {
-  // const [items, setItems] = useState<ShoppingListItem[]>([]);
   const [items, setItems] = useState<ShoppingListWithProtein['items']>([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [deletingItemId, setDeletingItemId] = useState<number | null>(null);
   const [checkedState, setCheckedState] = useState<Record<number, boolean>>({});
-  // const [editingItem, setEditingItem] = useState<ShoppingListItem | null>(null);
   const [editingItem, setEditingItem] = useState<ShoppingListWithProtein['items'][number] | null>(null);
   const { data: session } = useSession();
   // locations
@@ -420,13 +396,5 @@ const ViewShoppingListModal = ({ show, onHide, shoppingList, onItemsChange }: Vi
     </>
   );
 };
-
-// ViewShoppingListModal.defaultProps = {
-//   shoppingList: {
-//     id: 0,
-//     name: '',
-//     items: [],
-//   },
-// };
 
 export default ViewShoppingListModal;

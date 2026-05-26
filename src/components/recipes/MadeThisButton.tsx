@@ -12,7 +12,6 @@ type Props = {
   onIncrement?: (newCount: number) => void;
   layout?: "full" | "compact";
   disabled?: boolean;
-  // Optional macro logging (absorbed from CookRecipeButton)
   owner?: string | null;
   proteinGrams?: number | null;
   carbsGrams?: number | null;
@@ -193,7 +192,6 @@ export default function MadeThisButton({
       setCount(newCount);
       onIncrement?.(newCount);
 
-      // --- Macro logging (CookRecipeButton logic) ---
       let macroLines: string[] = [];
       if (owner) {
         const p = proteinGrams ?? 0;
@@ -213,12 +211,10 @@ export default function MadeThisButton({
           macroLines.push(`Calories: +${Math.round(4 * p + 4 * c + 9 * f)}kcal`);
       }
 
-      // --- Two-column popup ---
       const content = document.createElement("div");
       content.style.cssText =
         "display:flex;gap:1.25rem;text-align:left;align-items:flex-start;";
 
-      // Left: made count
       const left = document.createElement("div");
       left.style.cssText =
         "flex:1;border-right:1px solid #dee2e6;padding-right:1.25rem;text-align:center;";
@@ -228,7 +224,6 @@ export default function MadeThisButton({
         <div style="font-size:0.85rem;color:#6c757d;">time${newCount === 1 ? "" : "s"}</div>
       `;
 
-      // Right: macros added
       const right = document.createElement("div");
       right.style.cssText = "flex:1;padding-left:0.25rem;";
       if (!owner) {

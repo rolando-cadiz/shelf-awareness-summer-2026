@@ -17,8 +17,6 @@ import ImagePickerModal from '@/components/images/ImagePickerModal';
 import { updateRecipe } from '@/lib/recipes';
 import '@/styles/buttons.css';
 
-// Your schema stores substitutes as a single string (RecipeIngredient.substitutes String?)
-// We'll encode/decode as: "pepperoni|salami|ham"
 const splitNameAndSubs = (raw: string) => {
   const parts = raw
     .split('/')
@@ -51,10 +49,10 @@ type EditRecipeModalProps = {
     ingredientItems: {
       id?: number;
       name: string;
-      quantity: number | null;
-      unit: string | null;
+      quantityValue: number | null;
+      quantityUnit: string | null;
       order?: number | null;
-      substitutes?: string | null; // ✅ matches Prisma schema
+      substitutes?: string | null;
     }[];
     instructions?: string | null;
     servings?: number | null;
@@ -78,7 +76,7 @@ function buildIngredientText(
       const suffix = subs.length ? `/${subs.join('/')}` : '';
       const nameWithSubs = `${i.name}${suffix}`;
 
-      return `${i.quantity ?? ''} ${i.unit ?? ''} ${nameWithSubs}`
+      return `${i.quantityValue ?? ''} ${i.quantityUnit ?? ''} ${nameWithSubs}`
         .trim()
         .replace(/\s+/g, ' ');
     })
@@ -138,8 +136,6 @@ export default function EditRecipeModal({ show, onHide, recipe }: EditRecipeModa
       e.preventDefault();
       setErr(null);
 
-      // Parse ingredientText → ingredientItems
-      // Stores substitutes as a pipe-separated string in `substitutes`
       const normalizedIngredientItems = ingredientText
         .split('\n')
         .map((line) => line.trim())
@@ -158,9 +154,9 @@ export default function EditRecipeModal({ show, onHide, recipe }: EditRecipeModa
 
             return {
               name: main,
-              substitutes: subs.map((x) => x.trim()).filter(Boolean).join('|') || null,
-              quantity,
-              unit,
+              substitutes: subs.map((x) => x.trim()).filter(Boolean),
+              quantityValue: quantity,
+              quantityUnit: unit,
               order: index,
             };
           }
@@ -169,9 +165,9 @@ export default function EditRecipeModal({ show, onHide, recipe }: EditRecipeModa
 
           return {
             name: main,
-            substitutes: subs.map((x) => x.trim()).filter(Boolean).join('|') || null,
-            quantity: null,
-            unit: null,
+            substitutes: subs.map((x) => x.trim()).filter(Boolean),
+            quantityValue: null,
+            quantityUnit: null,
             order: index,
           };
         });
@@ -183,7 +179,7 @@ export default function EditRecipeModal({ show, onHide, recipe }: EditRecipeModa
           description,
           imageUrl,
           dietary: dietary.map((d) => d as DietaryCategory),
-          ingredientItems: normalizedIngredientItems as any, // if TS complains, fix RecipeInput type later
+          ingredientItems: normalizedIngredientItems,
           instructions,
           servings: servings === '' ? undefined : Number(servings),
           prepMinutes: prepMinutes === '' ? undefined : Number(prepMinutes),

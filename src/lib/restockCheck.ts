@@ -16,7 +16,6 @@ export function isBelowThreshold(
       return quantity <= 0;
     case 'half':
       if (!desiredQuantity) {
-        console.warn('Desired quantity is missing for half trigger, assuming 1');
         return quantity <= 0.5;
       }
       return quantity <= desiredQuantity / 2;

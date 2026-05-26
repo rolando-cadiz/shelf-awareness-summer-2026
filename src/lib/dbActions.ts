@@ -7,6 +7,16 @@ import { prisma } from './prisma';
 import { geocodeAddress } from './geocode';
 import { UpdateDietPrefSchema } from "@/lib/validationSchemas";
 
+function toQuantityUnit(unit: string | QuantityUnit | null | undefined): QuantityUnit {
+  const normalized = String(unit ?? '').toUpperCase();
+
+  if (Object.values(QuantityUnit).includes(normalized as QuantityUnit)) {
+    return normalized as QuantityUnit;
+  }
+
+  return QuantityUnit.ITEM;
+}
+
 /**
  * Creates a new user.
  */
@@ -97,7 +107,7 @@ export async function addProduce(produce: {
       locationId: location.id,
       storageId: storage.id,
       quantityValue: produce.quantity,
-      quantityUnit: produce.unit?.toUpperCase(),
+      quantityUnit: toQuantityUnit(produce.unit),
       expiration: produce.expiration ? new Date(produce.expiration) : null,
       image: produce.image ?? null,
       restockThreshold: produce.restockThreshold ?? 0,
@@ -109,15 +119,14 @@ export async function addProduce(produce: {
       locationId: location.id,
       storageId: storage.id,
       quantityValue: produce.quantity,
-      quantityUnit: produce.unit?.toUpperCase(),
+      quantityUnit: toQuantityUnit(produce.unit),
       expiration: produce.expiration ? new Date(produce.expiration) : null,
       image: produce.image ?? null,
       restockThreshold: produce.restockThreshold ?? 0,
     },
   });
 
-  // Auto- if below threshold
-  if (newProduce.restockThreshold !== null && newProduce.quantity <= newProduce.restockThreshold) {
+  if (newProduce.restockThreshold !== null && newProduce.quantityValue <= newProduce.restockThreshold) {
     const shoppingList = await prisma.shoppingList.upsert({
       where: { name_owner: { name: 'Auto Restock', owner: newProduce.owner } },
       update: {},
@@ -137,7 +146,7 @@ export async function addProduce(produce: {
           shoppingListId: shoppingList.id,
           name: newProduce.name,
           quantityValue: newProduce.restockThreshold ?? 1,
-          quantityUnit: newProduce.unit,
+          quantityUnit: newProduce.quantityUnit,
           price: null,
         },
       });
@@ -191,8 +200,8 @@ export async function editProduce(
       type: produce.type,
       locationId: location.id,
       storageId: storage.id,
-      quantity: produce.quantityValue,
-      unit: produce.quantityUnit,
+      quantityValue: produce.quantityValue,
+      quantityUnit: produce.quantityUnit ? toQuantityUnit(produce.quantityUnit as string) : undefined,
       expiration,
       owner: produce.owner,
       image: produce.image,
@@ -200,8 +209,7 @@ export async function editProduce(
     },
   });
 
-  // Auto- if below threshold
-  if (updatedProduce.restockThreshold !== null && updatedProduce.quantity <= updatedProduce.restockThreshold) {
+  if (updatedProduce.restockThreshold !== null && updatedProduce.quantityValue <= updatedProduce.restockThreshold) {
     const shoppingList = await prisma.shoppingList.upsert({
       where: { name_owner: { name: 'Auto Restock', owner: updatedProduce.owner } },
       update: {},
@@ -221,7 +229,7 @@ export async function editProduce(
           shoppingListId: shoppingList.id,
           name: updatedProduce.name,
           quantityValue: updatedProduce.restockThreshold ?? 1,
-          quantityUnit: updatedProduce.unit,
+          quantityUnit: updatedProduce.quantityUnit,
           price: null,
         },
       });
@@ -395,19 +403,18 @@ export async function addShoppingListItem(data: {
     create: {
       name: data.name,
       quantityValue: data.quantity,
-      quantityUnit: data.unit || '',
+      quantityUnit: toQuantityUnit(data.unit),
       price: data.price ?? null,
       proteinGrams: data.proteinGrams ?? null,
       shoppingListId: data.shoppingListId,
     },
     update: {
       quantityValue: { increment: data.quantity },
-      quantityUnit: data.unit || '',
+      quantityUnit: toQuantityUnit(data.unit),
       price: data.price ?? null,
       proteinGrams: data.proteinGrams ?? null,
     },
   });
-  console.log('✅ Added item to shopping list:', item);
   return {
     ...item,
     price: item.price != null ? Number(item.price.toString()) : null,
@@ -434,7 +441,7 @@ export async function editShoppingListItem(
     data: {
       ...(item.name !== undefined && { name: item.name }),
       ...(item.quantityValue !== undefined && { quantityValue: item.quantityValue }),
-      ...(item.quantityUnit !== undefined && { quantityUnit: item.quantityUnit }),
+      ...(item.quantityUnit !== undefined && { quantityUnit: toQuantityUnit(item.quantityUnit) }),
       ...(item.price !== undefined && { price: item.price }),
       ...(item.proteinGrams !== undefined && { proteinGrams: item.proteinGrams }),
       ...(item.restockTrigger !== undefined && {
@@ -484,7 +491,7 @@ export async function createShoppingListFromRecipe(data: {
     create: (arg0: { data: { name: string; owner: string; }; }) => any; 
     findUniqueOrThrow: (arg0: { where: { id: any; }; include: { items: boolean; }; }) => any; 
   }; shoppingListItem: { createMany: (arg0: { data: { shoppingListId: any; name: string; 
-    quantityValue: number; quantityUnit: string; }[]; }) => any; }; }) => {
+    quantityValue: number; quantityUnit: QuantityUnit; }[]; }) => any; }; }) => {
     const list = await tx.shoppingList.create({
       data: { name: listName, owner: data.owner },
     });
@@ -495,7 +502,7 @@ export async function createShoppingListFromRecipe(data: {
           shoppingListId: list.id,
           name: ingredient.name,
           quantityValue: ingredient.quantity ?? 1,
-          quantityUnit: ingredient.unit ?? '',
+          quantityUnit: toQuantityUnit(ingredient.unit),
         })),
       });
     }

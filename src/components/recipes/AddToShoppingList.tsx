@@ -6,38 +6,35 @@ import '../../styles/buttons.css';
 
 export type MissingItem = {
   name: string;
-  quantity?: number | null;
-  unit?: string | null;
+  quantityValue?: number | null;
+  quantityUnit?: string | null;
 };
 
 type Props = {
-  // now expects full ingredient items, not just strings
   missingItems: MissingItem[];
 };
 
-// Move these outside the component
 const mainNameOf = (name: string) => name.split('/')[0].trim();
 
 const keyFor = (item: MissingItem) => mainNameOf(item.name).toLowerCase();
 
 const formatItemLabel = (item: MissingItem) => {
   const parts: string[] = [];
-  if (item.quantity != null) {
+  if (item.quantityValue != null) {
     parts.push(
-      Number.isInteger(item.quantity)
-        ? String(item.quantity)
-        : String(item.quantity),
+      Number.isInteger(item.quantityValue)
+        ? String(item.quantityValue)
+        : String(item.quantityValue),
     );
   }
-  if (item.unit) {
-    parts.push(item.unit);
+  if (item.quantityUnit) {
+    parts.push(item.quantityUnit);
   }
   parts.push(mainNameOf(item.name));
   return parts.join(' ');
 };
 
 export default function AddToShoppingList({ missingItems }: Props) {
-  // keyed by item name (lowercased)
   const [adding, setAdding] = useState<Record<string, boolean>>({});
   const [added, setAdded] = useState<Record<string, boolean>>({});
   const [addingAll, setAddingAll] = useState(false);
@@ -56,8 +53,8 @@ export default function AddToShoppingList({ missingItems }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: mainNameOf(item.name),
-          quantity: item.quantity ?? null,
-          unit: item.unit ?? null,
+          quantity: item.quantityValue ?? null,
+          unit: item.quantityUnit ?? null,
         }),
       });
 
@@ -92,8 +89,8 @@ export default function AddToShoppingList({ missingItems }: Props) {
         body: JSON.stringify({
           items: itemsToAdd.map((i) => ({
             name: mainNameOf(i.name),
-            quantity: i.quantity ?? null,
-            unit: i.unit ?? null,
+            quantity: i.quantityValue ?? null,
+            unit: i.quantityUnit ?? null,
           })),
         }),
       });

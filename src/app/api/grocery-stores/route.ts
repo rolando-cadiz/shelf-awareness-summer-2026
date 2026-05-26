@@ -37,17 +37,11 @@ export async function GET(request: Request) {
         },
     );
 
-    console.log('Overpass status:', res.status);
-
     if (!res.ok) {
-      const text = await res.text();
-      console.error('Overpass error response:', text);
-      return NextResponse.json({ error: 'Failed to fetch stores', detail: text }, { status: 500 });
+      return NextResponse.json({ error: 'Failed to fetch stores' }, { status: 502 });
     }
 
     const data = await res.json();
-    console.log('Overpass elements found:', data.elements.length);
-
     const stores = data.elements
       .map((el: any) => ({
         id: el.id,

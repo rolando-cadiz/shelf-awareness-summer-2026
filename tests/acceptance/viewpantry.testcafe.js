@@ -42,7 +42,7 @@ test('View Pantry page loads and all key UI elements work', async t => {
   await t.expect(mainContainer.exists).ok('Main container not found');
 
   // Verify title text
-  const title = Selector('h1').withText('Your Pantry at a Glance');
+  const title = Selector('h1').withText('Your Shelf at a Glance');
   await t.expect(title.exists).ok('Title missing');
 
   // Check “All Locations” tab exists and is active

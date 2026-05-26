@@ -364,7 +364,7 @@ const onSubmit = async (data: ProduceValues) => {
                   onChange={(e) => {
                     const { value } = e.target;
                     setUnitChoice(value);
-                    setValue('quantityUnit', unitChoice !== 'Other' ? unitChoice : '');
+                    setValue('quantityUnit', value !== 'Other' ? value : '');
                   }}
                   isInvalid={!!errors.quantityUnit}
                 >

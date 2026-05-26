@@ -30,7 +30,7 @@ export default function QuickAlerts({ ownerEmail, recipes, produce }: QuickAlert
       try {
         const [expiringRes, shoppingRes, lowStockRes] = await Promise.all([
           fetch(`/api/expiring?owner=${encodeURIComponent(ownerEmail)}`),
-          fetch(`/api/shopping-lists?owner=${encodeURIComponent(ownerEmail)}`),
+          fetch('/api/shopping-list'),
           fetch(`/api/low-stock?owner=${encodeURIComponent(ownerEmail)}`),
         ]);
 
@@ -58,8 +58,10 @@ export default function QuickAlerts({ ownerEmail, recipes, produce }: QuickAlert
 
   const availableRecipes = useMemo(
     () => recipes.filter((r) => {
-      const ingredients = Array.isArray(r.ingredients) ? r.ingredients : [];
-      return ingredients.length > 0 && ingredients.every((ing: string) => pantryNames.has(ing.toLowerCase()));
+      const ingredients = Array.isArray(r.ingredientItems) ? r.ingredientItems : [];
+      return ingredients.length > 0 && ingredients.every((item: { name: string }) => (
+        pantryNames.has(item.name.toLowerCase())
+      ));
     }),
     [recipes, pantryNames],
   );

@@ -34,13 +34,12 @@ export default function RecipesClient({
   const [popularRecipes, setPopularRecipes] = useState<any[]>([]);
   const [popularLoading, setPopularLoading] = useState(false);
   const [showCanMake, setShowCanMake] = useState(false);
-  const [showWithinBudget, setShowWithinBudget] = useState(false);
   const [showExpiringFilter, setShowExpiringFilter] = useState(false);
   const [search, setSearch] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [editMode, setEditMode] = useState(false);
 
-  // Compute names of pantry items expiring within 7 days (issue-166)
+  // Recipes can be filtered to use produce that should be eaten soon.
   const expiringNames = useMemo(() => getExpiringItemNames(produce), [produce]);
 
   const pantryNames = useMemo(
@@ -65,14 +64,7 @@ const toggleDietary = (tag: string) => {
       : [...prev, tag]
   );
 };
-  // const pantryItems = useMemo(() => { return new Set(produce) }, [produce]);
-  // Edited to pass pantryItems as an array instead of a Set, since it is defined as an array in the RecipeCardProps
   const pantryItems = useMemo(() => produce, [produce]);
-
-
-  /* TODO: Add "within budget" filter state and logic. 
-  Need to figure out estimated costs and calculating cost per unit before doing so.
-  */
  
   const canMakeFiltered = useMemo(() => {
     if (!showCanMake) return recipes;
@@ -85,7 +77,6 @@ const toggleDietary = (tag: string) => {
     });
   }, [recipes, showCanMake, pantryNames]);
 
-  // issue-165 / issue-166: filter to recipes that use at least one expiring ingredient
   const expiringFiltered = useMemo(() => {
     if (!showExpiringFilter) return canMakeFiltered;
     return matchRecipesWithExpiringPantry(canMakeFiltered, expiringNames);
@@ -128,7 +119,7 @@ const toggleDietary = (tag: string) => {
       if (!currentUserEmail) return false;
       if (isAdmin) return true;
 
-      const owner = ownerRaw ?? 'Pantry Pals Team';
+      const owner = ownerRaw ?? 'Shelf Awareness Team';
 
       if (Array.isArray(owner)) {
         return owner.includes(currentUserEmail);
@@ -252,7 +243,6 @@ const toggleDietary = (tag: string) => {
                     )}
                   </div>
                 <Row className="d-flex flex-column flex-md-row gap-2">
-                  {/* Button 1 */}
                   <Col className="mb-2 mt-2">
                     <Button
                       variant={showCanMake ? 'success' : 'outline-dark'}
@@ -262,17 +252,6 @@ const toggleDietary = (tag: string) => {
                     </Button>
                   </Col>
 
-                  {/* Button 2 - Placeholder for "within budget" filter */}
-                  <Col className="mb-2 mt-2">
-                    <Button
-                      variant={showWithinBudget ? 'success' : 'outline-dark'}
-                      onClick={() => setShowWithinBudget((v) => !v)}
-                    >
-                      {showWithinBudget ? 'Show All Recipes' : 'Show Recipes Within Budget'}
-                    </Button>
-                  </Col>
-
-                  {/* Button 3 - Expiring soon filter (issue-165) */}
                   <Col className="mb-2 mt-2">
                     <Button
                       variant={showExpiringFilter ? 'warning' : 'outline-dark'}
@@ -378,7 +357,6 @@ const toggleDietary = (tag: string) => {
       </div>
       )}
 
-      {/* Expiring filter active banner (issue-165) */}
       {showExpiringFilter && (
         <div className="mb-3 d-flex align-items-center gap-2 p-2 rounded" style=
         {{ background: '#fff3cd', border: '1px solid #ffc107' }}>

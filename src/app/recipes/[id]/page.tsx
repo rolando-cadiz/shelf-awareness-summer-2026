@@ -437,20 +437,24 @@ if (email) {
                     let convertedUnit = 0;
                     for (let p of pantry){
                       if (hasItem && p.name.toLowerCase() === mainName.toLowerCase()){
-                        convertedUnit += convertUnits(p.quantity, p.unit, item.unit);
+                        convertedUnit += convertUnits(p.quantity, p.unit, item.quantityUnit);
                          
                       }
                     }
-                    if (hasItem && convertedUnit >= item.quantity){
+                    if (hasItem && convertedUnit >= item.quantityValue){
                       hasEnough = true;
                     }
 
                     const parts: string[] = [];
-                    if (item.quantity != null) {
-                      parts.push(Number.isInteger(item.quantity) ? String(item.quantity) : String(item.quantity));
+                    if (item.quantityValue != null) {
+                      parts.push(
+                        Number.isInteger(item.quantityValue)
+                          ? String(item.quantityValue)
+                          : String(item.quantityValue),
+                      );
                     }
-                    if (item.unit) {
-                      parts.push(item.unit);
+                    if (item.quantityUnit) {
+                      parts.push(item.quantityUnit);
                     }
                       parts.push(mainName);
 
@@ -482,7 +486,10 @@ if (deduped.length > 0) {
 
 
                     return (
-                      <li key={item.id ?? `${item.name}-${item.unit ?? ''}`} style={{ marginBottom: '0.75rem' }}>
+                      <li
+                        key={item.id ?? `${item.name}-${item.quantityUnit ?? ''}`}
+                        style={{ marginBottom: '0.75rem' }}
+                      >
                         <div className="d-flex align-items-center gap-2">
                           <span>{label}</span>
                           {hasItem ? (

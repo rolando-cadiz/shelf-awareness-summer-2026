@@ -2,6 +2,14 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import authOptions from '@/lib/authOptions';
+import { QuantityUnit } from '@prisma/client';
+
+function toQuantityUnit(unit: unknown): QuantityUnit | null {
+  const normalized = String(unit ?? '').toUpperCase();
+  return Object.values(QuantityUnit).includes(normalized as QuantityUnit)
+    ? normalized as QuantityUnit
+    : null;
+}
 
 export async function DELETE(
   request: Request,
@@ -22,12 +30,6 @@ export async function DELETE(
       return NextResponse.json({ error: 'Item not found' }, { status: 404 });
     }
 
-    // Ensure pantry location exists for this user
-    // const location = await prisma.location.upsert({
-    //   where: { name_owner: { name: 'Default Pantry', owner: item.shoppingListId.toString() } },
-    //   update: {},
-    //   create: { name: 'Default Pantry', owner: item.shoppingListId.toString() },
-    // });
     const body = await request.json().catch(() => ({}));
     const locationName = body.locationName || 'Default Pantry';
     const storageName = body.storageName || 'Default Shelf';
@@ -50,12 +52,12 @@ export async function DELETE(
       data: {
         name: item.name,
         quantityValue: item.quantityValue,
-        quantityUnit: item.quantityUnit || '',
+        quantityUnit: item.quantityUnit ?? QuantityUnit.ITEM,
         type: 'Other',
         owner: owner,
         locationId: location.id,
         storageId: storage.id,
-        proteinGrams: item.proteinGrams ?? null, // Transfers protein data to pantry
+        proteinGrams: item.proteinGrams ?? null,
       },
     });
 
@@ -83,7 +85,7 @@ export async function PUT(
       data: {
         name: body.name,
         quantityValue: body.quantityValue,
-        quantityUnit: body.quantityUnit || null,
+        quantityUnit: toQuantityUnit(body.quantityUnit),
         price: body.price ?? null,
         proteinGrams: body.proteinGrams ?? null,
         restockTrigger: body.restockTrigger ?? null,

@@ -14,8 +14,15 @@ type IncomingItem =
 type NormalizedItem = {
   name: string;
   quantity: number;
-  unit: string | null;
+  unit: QuantityUnit | null;
 };
+
+function toQuantityUnit(unit: string | null | undefined): QuantityUnit | null {
+  const normalized = String(unit ?? '').toUpperCase();
+  return Object.values(QuantityUnit).includes(normalized as QuantityUnit)
+    ? normalized as QuantityUnit
+    : null;
+}
 
 export async function POST(request: Request) {
   try {
@@ -73,9 +80,7 @@ export async function POST(request: Request) {
           quantity = Number.isFinite(num) && num > 0 ? num : 1;
         }
 
-        const unit = typeof item.unit === 'string' && item.unit.trim().length > 0
-          ? item.unit.trim()
-          : null;
+        const unit = toQuantityUnit(item.unit);
 
         return {
           name,

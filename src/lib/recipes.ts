@@ -1,9 +1,8 @@
 'use server';
 
-import { DietaryCategory } from '@prisma/client';
+import { DietaryCategory, QuantityUnit } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
-import { D } from 'react-router/dist/development/instrumentation-DvHY1sgY';
 import { Prisma } from '@prisma/client';
 
 // Minimal shape so TS knows about session.user.email
@@ -26,7 +25,6 @@ export type RecipeInput = {
   description?: string;
   imageUrl?: string;
   dietary?: DietaryCategory[];
-  // 🔥 Only structured ingredients now
   ingredientItems?: IngredientItemInput[];
   instructions?: string;
   servings?: number;
@@ -63,6 +61,13 @@ type TrendingRecipe = SharedRecipe & {
   ratingCount: number;
 };
 
+function toQuantityUnit(unit?: string | null): QuantityUnit | null {
+  const normalized = String(unit ?? '').toUpperCase();
+  return Object.values(QuantityUnit).includes(normalized as QuantityUnit)
+    ? normalized as QuantityUnit
+    : null;
+}
+
 /**
  * Normalize ingredientItems:
  * - trim names/units
@@ -77,32 +82,24 @@ function normalizeIngredientItems(
   return rawItems
     .map((item, index) => {
       const name = item.name.trim();
-      const unit = item.quantityUnit?.trim() || null;
+      const unit = toQuantityUnit(item.quantityUnit);
 
       let quantity: number | null = null;
       if (typeof item.quantityValue === 'number' && !Number.isNaN(item.quantityValue)) {
         quantity = item.quantityValue;
       }
 
-      const rawSubs = (item as any).substitutes;
+      const cleanedSubs = (item.substitutes ?? [])
+        .map((substitute) => substitute.trim())
+        .filter(Boolean);
 
-const substitutes: string[] = Array.isArray(rawSubs)
-  ? rawSubs
-  : typeof rawSubs === 'string'
-    ? rawSubs.split('|') // encoded format from EditRecipeModal
-    : [];
-
-const cleanedSubs = substitutes
-  .map((s) => s.trim())
-  .filter(Boolean);
-
-        return {
-          name,
-          substitutes,
-          quantityValue: quantity,
-          quantityUnit: unit,
-          order: item.order ?? index,
-          };
+      return {
+        name,
+        substitutes: cleanedSubs,
+        quantityValue: quantity,
+        quantityUnit: unit,
+        order: item.order ?? index,
+      };
     })
     .filter((item) => item.name.length > 0);
 }
@@ -134,7 +131,6 @@ function normalizeRecipeInput(
   if (!recipeData.title) throw new Error('Title required');
   if (!recipeData.cuisine) throw new Error('Cuisine required');
 
-  // return both the scalar data and normalized items
   const ingredientItems = normalizeIngredientItems(input);
 
   return { recipeData, ingredientItems };
@@ -203,46 +199,43 @@ export async function createRecipe(input: RecipeInput) {
     email,
   );
 
-const recipe = await prisma.recipe.create({
-  data: {
-    ...recipeData,
-    ingredientItems:
-      ingredientItems.length > 0
-        ? {
-            create: ingredientItems.map((item) => ({
-            name: item.name,
-            substitutes: Array.isArray(item.substitutes)
-         ? (item.substitutes.join('|') || null)
-         : (item.substitutes ?? null),
-            quantityValue: item.quantityValue ?? null,
-            quantityUnit: item.quantityUnit ?? null,
-            order: item.order ?? 0,
-          })),
-          }
-        : undefined,
-  },
-});
-
-
-const subRows = ingredientItems.flatMap((item) => {
-  const fromName = item.name.trim();
-  const subs = item.substitutes ?? [];
-
-  return subs.map((toName) => ({
-    fromName,
-    toName: toName.trim(),
-    owner: email,
-  }));
-});
-
-if (subRows.length > 0) {
-  await prisma.ingredientSubstitution.createMany({
-    data: subRows,
-    skipDuplicates: true,
+  const recipe = await prisma.recipe.create({
+    data: {
+      ...recipeData,
+      ingredientItems:
+        ingredientItems.length > 0
+          ? {
+              create: ingredientItems.map((item) => ({
+                name: item.name,
+                substitutes: item.substitutes?.join('|') || null,
+                quantityValue: item.quantityValue ?? null,
+                quantityUnit: item.quantityUnit ?? null,
+                order: item.order ?? 0,
+              })),
+            }
+          : undefined,
+    },
   });
-}
 
-return recipe;
+  const subRows = ingredientItems.flatMap((item) => {
+    const fromName = item.name.trim();
+    const subs = item.substitutes ?? [];
+
+    return subs.map((toName) => ({
+      fromName,
+      toName: toName.trim(),
+      owner: email,
+    }));
+  });
+
+  if (subRows.length > 0) {
+    await prisma.ingredientSubstitution.createMany({
+      data: subRows,
+      skipDuplicates: true,
+    });
+  }
+
+  return recipe;
 }
 
 /** Update an existing recipe (owner or admin@foo.com only). */
@@ -298,9 +291,7 @@ export async function updateRecipe(id: number, input: RecipeInput) {
         deleteMany: {}, // delete all existing rows for this recipe
         create: ingredientItems.map((item) => ({
           name: item.name,
-          substitutes: Array.isArray(item.substitutes)
-        ? (item.substitutes.join('|') || null)
-        : (item.substitutes ?? null),
+          substitutes: item.substitutes?.join('|') || null,
           quantityValue: item.quantityValue ?? null,
           quantityUnit: item.quantityUnit ?? null,
           order: item.order ?? 0,

@@ -1,6 +1,6 @@
 /**
  * Utilities for matching pantry expiration data with recipes.
- * Implements issue-166: Match recipes with pantry items that are expiring soon.
+ * Match recipes with pantry items that are expiring soon.
  */
 
 export const EXPIRING_SOON_DAYS = 7;

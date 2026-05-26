@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   });
 
   const lowStockItems = produceItems.filter((p: any) => isBelowThreshold(
-    p.quantity,
+    p.quantityValue,
     p.restockTrigger,
     p.customThreshold ?? undefined,
     p.restockThreshold ?? undefined,

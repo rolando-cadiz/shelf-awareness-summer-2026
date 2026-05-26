@@ -18,12 +18,12 @@ interface StoredData {
 
 const ZERO: MacroTotals = { protein: 0, carbs: 0, fat: 0, calories: 0 };
 
-// Shared storage key — must match what CookRecipeButton uses.
+// Shared storage key for recipe logging and dashboard totals.
 export function storageKey(email: string) {
   return `macroTracker:${email}`;
 }
 
-// Local date string e.g. "2026-03-26" — uses local time, not UTC.
+// Use local time so a day's totals follow the user's local date.
 function localDateKey(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

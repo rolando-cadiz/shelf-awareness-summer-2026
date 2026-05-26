@@ -94,7 +94,6 @@ export default function AddRecipeModal({ show, onHide }: Props) {
       e.preventDefault();
       setErr(null);
 
-      // Parse ingredientText → ingredientItems (same logic as EditRecipeModal)
       const normalizedIngredientItems = ingredientText
         .split('\n')
         .map((line) => line.trim())
@@ -120,7 +119,6 @@ export default function AddRecipeModal({ show, onHide }: Props) {
 };
           }
 
-          // fallback: entire line is name only
           const { main, subs } = splitNameAndSubs(line);
 
           return {

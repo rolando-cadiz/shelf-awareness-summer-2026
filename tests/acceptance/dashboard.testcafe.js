@@ -48,7 +48,7 @@ test('Dashboard loads and links work correctly', async t => {
 
     // Verify navigation links
     const links = [
-        { text: 'View Pantry', url: '/view-pantry' },
+        { text: 'View Shelf', url: '/view-pantry' },
         { text: 'Shopping List', url: '/shopping-list' },
         { text: 'Recipes', url: '/recipes' },
     ];

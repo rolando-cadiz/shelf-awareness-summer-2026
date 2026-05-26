@@ -3,7 +3,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Modal, Button, Form, ProgressBar } from 'react-bootstrap';
+import { Modal, Button, Form } from 'react-bootstrap';
 import swal from 'sweetalert';
 import Image from 'next/image';
 
@@ -24,7 +24,6 @@ export default function DishImageUploadModal({
 }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number>(0);
   const [uploading, setUploading] = useState(false);
   const maxFileSize = 5 * 1024 * 1024;
 
@@ -46,45 +45,45 @@ export default function DishImageUploadModal({
   function handleClose() {
     setFile(null);
     setPreview(null);
-    setProgress(0);
     onHide();
   }
 
   async function handleUpload() {
-  if (!file) return alert('Select a file');
-  if (!userEmail) return alert('Must be signed in');
+    if (!file || !userEmail) return;
 
-  setUploading(true);
-
-  // Convert file to Base64 temporarily for testing  
-  const reader = new FileReader();
-  reader.onloadend = async () => {
-    const url = reader.result as string;
+    setUploading(true);
 
     try {
-      await fetch('/api/recipe-images/upload', {
+      const url = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error('Unable to read image'));
+        reader.readAsDataURL(file);
+      });
+
+      const response = await fetch('/api/recipe-images/upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           recipeId,
-          userEmail,
           name: file.name,
           url,
         }),
       });
-      alert('Upload complete!');
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      await swal('Upload Complete', 'Your dish photo was shared.', 'success');
       handleClose();
     } catch (err) {
       console.error(err);
-      alert('Upload failed');
+      await swal('Upload Failed', 'Unable to share this photo.', 'error');
     } finally {
       setUploading(false);
     }
-  };
-
-  reader.readAsDataURL(file); // converts image to base64 for now
-}
-
+  }
 
   return (
     <Modal show={show} onHide={handleClose} centered size="lg" fullscreen="sm-down">
@@ -123,14 +122,6 @@ export default function DishImageUploadModal({
             </div>
           )}
 
-          {uploading && (
-            <ProgressBar
-              now={progress}
-              label={`${progress}%`}
-              animated
-              className="mb-3"
-            />
-          )}
         </Form>
       </Modal.Body>
       <Modal.Footer>
